@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguridad en AWS para niños</title>
+<meta name="claude:search" content="Página educativa e interactiva que explica la seguridad en AWS a niños de 10 años usando la metáfora de un castillo. Cubre el modelo de responsabilidad compartida, el principio de mínimo privilegio, usuario root frente a usuarios IAM, MFA, cifrado y herramientas como CloudTrail, Config y Audit Manager. Incluye glosario, juegos de clasificación, simulador de MFA y un quiz final. Parecida a una guía de estudio ilustrada para Cloud Practitioner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14122b);--ink:light-dark(#1d1a3a,#f4f1ff);--soft:light-dark(#5b5778,#bdb8dc);--sky:light-dark(#3b6cf6,#5b84ff);--sun:light-dark(#ffc93c,#f5b82e);--coral:light-dark(#ff5a5f,#ff6f73);--card:light-dark(#ffffff,#211e42);--line:light-dark(#e8e2d4,#36325e);--aws:light-dark(#ff9900,#ffaa2b);--you:light-dark(#2bb673,#3fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(30px,5vw,46px)}h3{font-size:24px}
+p{margin:0 0 .8em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:56px 0}
+button{font:inherit;cursor:pointer;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.kid{background:light-dark(#fff4d1,#3a3216);border-radius:14px;padding:12px 14px;margin:8px 0}
+.real{background:light-dark(#e6eeff,#1c2650);border-radius:14px;padding:12px 14px;margin:8px 0}
+.tag{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:4px}
+.tk{background:var(--sun);color:#3a2a00}.tr{background:var(--sky);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);color:#fff;padding:40px 0 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:end}
+.hero h1{font-size:clamp(36px,6vw,58px)}
+.hero p{font-size:19px;max-width:34em}
+.hero svg{width:100%;height:auto;display:block}
+.nav{display:flex;gap:8px;padding:14px 0;white-space:nowrap}
+.nav a{color:#fff;background:rgba(255,255,255,.18);padding:8px 14px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px}
+.nav a:hover{background:rgba(255,255,255,.32)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.legend span{background:#fff;color:#1d1a3a;border-radius:99px;padding:6px 14px;font-weight:800;font-size:15px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div style="padding-bottom:28px">
+   <h1>La nube es un castillo, y tú cuidas tu cuarto</h1>
+   <p>AWS construye y vigila el castillo. Tú decides quién entra a tu cuarto, qué llaves das y dónde guardas tus tesoros. Aquí aprenderás cómo funciona, con juegos.</p>
+   <div class="legend"><span style="border-left:8px solid var(--aws)">AWS cuida esto</span><span style="border-left:8px solid var(--you)">Tú cuidas esto</span></div>
+  </div>
+  <svg viewBox="0 0 600 420" role="img" aria-label="Castillo: AWS cuida los muros, guardias y la tierra; tú cuidas las llaves, la puerta y el cofre del tesoro">
+   <rect x="0" y="360" width="600" height="60" fill="#2bb673"/>
+   <rect x="0" y="372" width="600" height="48" fill="#1e8c58"/>
+   <g fill="#ffd27a" stroke="#c98b1c" stroke-width="3">
+    <rect x="70" y="150" width="90" height="215"/><rect x="440" y="150" width="90" height="215"/>
+    <rect x="150" y="200" width="300" height="165"/>
+    <path d="M70 150h18v-22h18v22h18v-22h18v22h18v-22h0"/><path d="M440 150h18v-22h18v22h18v-22h18v22h18v-22"/>
+    <path d="M150 200h20v-20h20v20h20v-20h20v20h20v-20h20v20h20v-20h20v20h20v-20h20v20h20v-20h20v20h20v-20h20v20"/>
+   </g>
+   <rect x="240" y="95" width="120" height="110" fill="#fff" stroke="#2bb673" stroke-width="5" rx="6"/>
+   <path d="M232 98 300 48 368 98Z" fill="#ff5a5f"/>
+   <rect x="282" y="140" width="36" height="62" rx="18" fill="#7a4a1c"/>
+   <circle cx="310" cy="172" r="3" fill="#ffc93c"/>
+   <rect x="250" y="112" width="24" height="22" fill="#9ec0ff"/><rect x="326" y="112" width="24" height="22" fill="#9ec0ff"/>
+   <rect x="262" y="290" width="76" height="75" rx="38" fill="#7a4a1c"/>
+   <g><circle cx="115" cy="320" r="12" fill="#3b2d6e"/><rect x="105" y="332" width="20" height="30" rx="6" fill="#3b2d6e"/><rect x="128" y="300" width="4" height="60" fill="#888"/></g>
+   <g><circle cx="485" cy="320" r="12" fill="#3b2d6e"/><rect x="475" y="332" width="20" height="30" rx="6" fill="#3b2d6e"/><rect x="468" y="300" width="4" height="60" fill="#888"/></g>
+   <g transform="translate(380 235)"><rect width="56" height="38" rx="6" fill="#c98b1c"/><rect y="-12" width="56" height="16" rx="6" fill="#e0a43a"/><rect x="22" y="6" width="12" height="12" fill="#ffc93c"/></g>
+   <g transform="translate(176 238)" fill="#ffc93c" stroke="#8a5d00" stroke-width="2"><circle r="10"/><rect x="8" y="-3" width="28" height="6"/><rect x="28" y="3" width="4" height="8"/><rect x="20" y="3" width="4" height="6"/></g>
+   <g font-family="Nunito,sans-serif" font-weight="800" font-size="15">
+    <rect x="6" y="64" width="150" height="50" rx="10" fill="#ff9900"/><text x="16" y="85" fill="#1d1a3a">AWS: muros</text><text x="16" y="104" fill="#1d1a3a">y guardias</text>
+    <rect x="452" y="64" width="142" height="50" rx="10" fill="#ff9900"/><text x="462" y="85" fill="#1d1a3a">AWS: torres</text><text x="462" y="104" fill="#1d1a3a">y vigilancia</text>
+    <rect x="200" y="6" width="200" height="34" rx="10" fill="#2bb673"/><text x="214" y="29" fill="#fff">Tú: tu cuarto y su puerta</text>
+    <rect x="400" y="282" width="150" height="34" rx="10" fill="#2bb673"/><text x="412" y="305" fill="#fff">Tú: el tesoro</text>
+    <rect x="152" y="258" width="110" height="34" rx="10" fill="#2bb673"/><text x="164" y="281" fill="#fff">Tú: llaves</text>
+    <rect x="200" y="384" width="200" height="30" rx="10" fill="#ff9900"/><text x="216" y="405" fill="#1d1a3a">AWS: el suelo y la luz</text>
+   </g>
+  </svg>
+ </div>
+ <div class="wrap scroll"><nav class="nav" aria-label="Secciones">
+  <a href="#palabras">Palabras clave</a><a href="#compartida">Responsabilidad compartida</a><a href="#minimo">Mínimo privilegio</a><a href="#root">Root vs IAM</a><a href="#mfa">MFA</a><a href="#practicas">Buenas prácticas</a><a href="#herramientas">Herramientas</a><a href="#quiz">Quiz final</a>
+ </nav></div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.card h3{font-size:22px;margin-bottom:6px}
+.intro{color:var(--soft);font-size:18px;max-width:46em}
+</style>
+<section id="palabras"><div class="wrap">
+ <h2>Primero, las palabras que los textos dan por sabidas</h2>
+ <p class="intro">Cada palabra tiene dos explicaciones: una para un niño de 10 años y otra con un ejemplo real de AWS.</p>
+ <div class="grid" id="glos"></div>
+</div></section>
+
+<style>
+#compartida{background:light-dark(#fff1e0,#221a10)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.side{border-radius:22px;padding:20px;color:#1d1a3a}
+.side h3{font-size:28px}
+.side ul{margin:0;padding-left:20px}.side li{margin:6px 0}
+.aws{background:var(--aws)}.you{background:var(--you)}
+.big{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,3.4vw,32px);line-height:1.15;font-weight:800;margin:8px 0}
+.game{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:22px}
+.pile{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700;flex:1 1 260px}
+.chip .b{display:flex;gap:8px;margin-top:8px}
+.chip button{border:0;padding:6px 12px;font-weight:800;flex:1}
+.ba{background:var(--aws);color:#1d1a3a}.by{background:var(--you);color:#0d2a1c}
+.chip.ok{border-color:var(--you)}.chip.no{border-color:var(--coral)}
+.fb{font-size:15px;margin-top:6px}
+.score{font-weight:800;font-size:18px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="compartida"><div class="wrap">
+ <h2>El modelo de responsabilidad compartida</h2>
+ <p class="big">AWS cuida la seguridad <u>DE</u> la nube. Tú cuidas la seguridad <u>EN</u> la nube.</p>
+ <div class="kid"><span class="tag tk">Para un niño</span><br>Vives en un edificio. El dueño del edificio pone la puerta principal, el portero, las cámaras y arregla los tubos. Pero si dejas la puerta de tu apartamento abierta o le das tu llave a un desconocido, eso ya es culpa tuya, no del portero.</div>
+ <div class="two">
+  <div class="side aws"><h3>AWS cuida (DE la nube)</h3><ul>
+   <li><b>Centros de datos:</b> guardias 24/7, cámaras, entradas con huella, energía de respaldo.</li>
+   <li><b>Hipervisor y virtualización:</b> el programa que divide un computador gigante en muchos pequeños, para que nadie se meta en el de otro.</li>
+   <li><b>Hardware y red:</b> los servidores, cables y la protección contra ataques DDoS.</li>
+   <li><b>Certificaciones:</b> demostrar que su infraestructura cumple normas (ISO, SOC, etc.).</li>
+  </ul></div>
+  <div class="side you"><h3>Tú cuidas (EN la nube)</h3><ul>
+   <li><b>Accesos:</b> usuarios, roles y políticas en IAM.</li>
+   <li><b>Tus datos:</b> cifrarlos cuando están guardados y cuando viajan.</li>
+   <li><b>Tu red:</b> firewalls, security groups y reglas de tu VPC.</li>
+   <li><b>Cumplimiento:</b> que <i>tu uso</i> de AWS cumpla leyes como GDPR o HIPAA.</li>
+  </ul></div>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>Ejemplo: una tienda online</h3><p>AWS protege los edificios donde están los servidores y mantiene el servicio funcionando. La tienda configura bien quién puede ver los datos de sus clientes, cifra la información y protege su aplicación de fallos.</p></div>
+  <div class="card"><h3>Si la tienda configura mal IAM</h3><p>Le da a todo el mundo acceso a los datos sensibles y alguien los roba. <b>La culpa es del cliente</b>, porque AWS hizo bien su parte.</p><div class="kid"><span class="tag tk">Para un niño</span><br>Dejaste tu diario en la mesa del salón con un cartel de "léanlo". El edificio no tiene la culpa.</div></div>
+  <div class="card"><h3>Si falla la infraestructura de AWS</h3><p>Hay un error dentro del propio servicio IAM que deja entrar a un atacante sin importar cómo configuraste todo. <b>La culpa es de AWS.</b></p><div class="kid"><span class="tag tk">Para un niño</span><br>Cerraste bien tu puerta, pero la cerradura que instaló el edificio venía rota de fábrica.</div></div>
+ </div>
+ <div class="game">
+  <h3>Juego: ¿quién es responsable?</h3>
+  <p>Toca <b>AWS</b> o <b>Tú</b> en cada tarjeta.</p>
+  <div class="pile" id="sharePile"></div>
+  <p class="score" id="shareScore" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<style>
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.key{border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:800;color:var(--ink)}
+.key[aria-pressed=true]{background:var(--sun);border-color:#c98b1c;color:#3a2a00}
+.mission{font-size:19px;font-weight:800}
+.go{background:var(--sky);color:#fff;border:0;padding:8px 18px;font-weight:800}
+.next{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 18px;font-weight:800;margin-left:8px}
+</style>
+<section id="minimo"><div class="wrap">
+ <h2>Principio de mínimo privilegio (PoLP)</h2>
+ <p class="intro">Cada persona o sistema debe tener <b>solo</b> los permisos que necesita para su tarea. Ni uno más.</p>
+ <div class="grid">
+  <div class="card"><span class="tag tk">Para un niño</span><p>Si tu hermanito solo va a sacar un jugo de la nevera, no le das las llaves de toda la casa, del carro y de la caja fuerte. Le abres la nevera y ya. Así, si se equivoca o pierde algo, el daño es pequeño.</p></div>
+  <div class="card"><span class="tag tr">Ejemplo real</span><p>Un desarrollador frontend no necesita entrar a la base de datos de producción. Si le das solo acceso a S3 para subir la web, un error suyo (o alguien que le robe la contraseña) no puede borrar los datos de los clientes.</p></div>
+  <div class="card"><span class="tag tr">Cómo se hace en AWS</span><p>1. Usa <b>IAM</b> para crear usuarios y roles con permisos específicos.<br>2. Escribe <b>políticas</b> que nombren solo los recursos necesarios.<br>3. <b>Revisa</b> los permisos con frecuencia, por ejemplo con IAM Access Analyzer.</p></div>
+ </div>
+ <div class="game">
+  <h3>Juego: entrega solo las llaves necesarias</h3>
+  <p class="mission" id="misText"></p>
+  <div class="keys" id="keyBox"></div>
+  <button class="go" id="checkKeys">Revisar</button><button class="next" id="nextMis">Otra misión</button>
+  <p class="fb" id="keyFb" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<style>
+#root{background:light-dark(#eef3ff,#161c3a)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.vs .card ul{margin:0;padding-left:20px}
+.crown{border-top:8px solid var(--coral)}.badge{border-top:8px solid var(--sky)}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="root"><div class="wrap">
+ <h2>Usuario root vs usuario IAM</h2>
+ <div class="kid"><span class="tag tk">Para un niño</span><br>El <b>root</b> es la llave maestra del castillo: abre absolutamente todo, hasta la bóveda y la puerta para vender el castillo. Por eso se guarda en un cofre y casi nunca se usa. Los <b>usuarios IAM</b> son las tarjetas de cada persona: el cocinero abre la cocina, el jardinero abre el jardín.</div>
+ <div class="vs">
+  <div class="card crown"><h3>Usuario root</h3>
+   <p>Se crea con el correo con el que abriste la cuenta. Tiene acceso total a todos los servicios y recursos, y no se le puede quitar poder.</p>
+   <b>Úsalo solo para:</b><ul><li>Configurar la cuenta al inicio.</li><li>Configurar los métodos de pago.</li><li>Recuperar la cuenta.</li></ul>
+   <div class="real"><span class="tag tr">Ejemplo real</span><br>Abres tu cuenta AWS, activas MFA en root, creas un usuario IAM administrador para ti, y guardas el root. Solo vuelves a él para cambiar la tarjeta de crédito.</div>
+  </div>
+  <div class="card badge"><h3>Usuarios IAM</h3>
+   <p>Identidades que tú creas con los permisos exactos que les das.</p>
+   <b>Úsalos para:</b><ul><li>Administradores con permisos limitados.</li><li>Desarrolladores con acceso a servicios específicos.</li><li>Roles temporales para tareas puntuales.</li></ul>
+   <div class="real"><span class="tag tr">Ejemplo real</span><br>Ana (backend) pertenece al grupo "Desarrolladores" con acceso a Lambda y DynamoDB. Un servidor EC2 usa un <b>rol</b> para leer un bucket S3 sin guardar contraseñas en el código.</div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:18px"><h3>Buenas prácticas</h3><p>No uses root para tareas diarias. Crea un usuario IAM con permisos de administración para el día a día. Vigila y ajusta los permisos con <b>IAM Access Analyzer</b>.</p></div>
+</div></section>
+
+<style>
+.mfa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.phone{background:#1d1a3a;color:#fff;border-radius:28px;padding:22px;max-width:300px;margin:0 auto;text-align:center}
+.code{font-family:"Baloo 2",sans-serif;font-size:44px;letter-spacing:6px}
+.bar{height:8px;background:#36325e;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.login label{display:block;font-weight:800;margin-top:10px}
+.login input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.factors div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
+@media(max-width:760px){.mfa,.factors{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="mfa"><div class="wrap">
+ <h2>MFA: autenticación multifactor</h2>
+ <p class="intro">MFA te pide un <b>segundo factor</b> además de la contraseña: un código que cambia cada 30 segundos o una llave física.</p>
+ <div class="kid"><span class="tag tk">Para un niño</span><br>Para entrar a tu casa del árbol necesitas decir la contraseña secreta <b>y</b> mostrar tu pulsera especial. Si alguien escucha la contraseña, igual no puede entrar porque no tiene tu pulsera.</div>
+ <div class="factors">
+  <div><b>Algo que sabes</b><br>Contraseña o PIN.</div>
+  <div><b>Algo que tienes</b><br>Tu celular con una app, o una llave USB (YubiKey).</div>
+  <div><b>Algo que eres</b><br>Tu huella o tu cara.</div>
+ </div>
+ <div class="mfa">
+  <div class="card login">
+   <h3>Simulador: inicia sesión</h3>
+   <p style="font-size:15px;color:var(--soft)">Contraseña de prueba: <b>castillo123</b>. El código lo ves en el celular de al lado.</p>
+   <form id="loginForm">
+    <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="off">
+    <label for="otp">Código MFA (6 dígitos)</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="off">
+    <button class="go" style="margin-top:12px">Entrar</button>
+   </form>
+   <p class="fb" id="loginFb" aria-live="polite"></p>
+   <button class="next" id="thief" style="margin-left:0">Ser el ladrón (solo tengo la contraseña)</button>
+  </div>
+  <div>
+   <div class="phone"><div style="font-weight:800">App autenticadora</div><div style="font-size:14px;opacity:.8">Tu cuenta AWS</div><div class="code" id="code"></div><div class="bar"><i id="bar"></i></div><div style="font-size:13px;margin-top:6px" id="secs"></div></div>
+   <div class="real"><span class="tag tr">Ejemplo real</span><br>Julia administra una cuenta AWS. Activa MFA en root con Google Authenticator. Cada vez que entra pone su contraseña y el código temporal. Si le roban la contraseña, el ladrón se queda afuera.</div>
+  </div>
+ </div>
+ <div class="grid" style="margin-top:18px">
+  <div class="card"><h3>Buenas prácticas</h3><p>Activa MFA en root <b>apenas crees la cuenta</b>. Configúralo en todos los usuarios IAM, sobre todo los administradores. Usa apps autenticadoras o llaves físicas.</p></div>
+  <div class="card"><h3>Dato importante</h3><p>Desde mayo de 2024, AWS exige MFA para el usuario root en las cuentas de <b>AWS Organizations</b> (el servicio para manejar muchas cuentas juntas).</p></div>
+ </div>
+</div></section>
+
+<style>
+#practicas{background:light-dark(#eafaf1,#10251b)}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--you)}
+.prog{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--you);width:0;transition:width .3s}
+</style>
+<section id="practicas"><div class="wrap">
+ <h2>Buenas prácticas desde el primer día</h2>
+ <p class="intro">Una startup lanza su primera app: activa MFA para todos, crea políticas IAM específicas, cifra S3 y vigila todo con CloudTrail. Marca lo que ya entiendes.</p>
+ <div class="prog"><i id="prog"></i></div><p class="score" id="progTxt"></p>
+ <div class="grid check" id="checks"></div>
+</div></section>
+
+<section id="herramientas"><div class="wrap">
+ <h2>Las herramientas detective de AWS</h2>
+ <p class="intro">AWS te presta herramientas para vigilar tu parte del castillo.</p>
+ <div class="grid" id="tools"></div>
+ <div class="game">
+  <h3>Juego: ¿qué herramienta usarías?</h3>
+  <div id="toolQ"></div>
+  <p class="score" id="toolScore" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<style>
+#quiz{background:var(--coral);color:#fff}
+#quiz .q{background:#fff;color:#1d1a3a;border-radius:20px;padding:18px;margin:14px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;border:2px solid #e8e2d4;background:#fffaf0;color:#1d1a3a;padding:10px 14px;font-weight:700}
+.opts button.ok{background:#d6f5e4;border-color:#2bb673}.opts button.no{background:#ffe0e0;border-color:#ff5a5f}
+</style>
+<section id="quiz"><div class="wrap">
+ <h2>Quiz final</h2>
+ <p style="font-size:18px">Preguntas al estilo del examen Cloud Practitioner.</p>
+ <div id="quizBox"></div>
+ <p class="score" id="quizScore" aria-live="polite" style="font-size:24px"></p>
+</div></section>
+
+<script>
+{
+const G=[
+ ["Nube (cloud)","Usar computadores de otra empresa por internet, como usar la piscina del club en vez de construir una en tu casa.","AWS te alquila servidores, bases de datos y almacenamiento; pagas solo lo que usas."],
+ ["Cuenta de AWS","Tu propio pedazo del castillo, con tu nombre en la puerta.","El contenedor de todos tus recursos y facturas. Se abre con un correo y una tarjeta."],
+ ["Autenticación vs autorización","Autenticación: el portero comprueba que eres tú. Autorización: decide a qué cuartos puedes entrar.","Login con contraseña y MFA = autenticación. La política IAM que dice qué puedes hacer = autorización."],
+ ["IAM","La oficina del castillo que entrega las tarjetas de acceso y decide qué abre cada una.","Identity and Access Management: servicio global y gratis para manejar usuarios, grupos, roles y políticas."],
+ ["Usuario","Una tarjeta con tu nombre.","Una persona o aplicación con credenciales propias, por ejemplo ana.dev."],
+ ["Grupo","Un equipo, como 'cocineros'. Todos los del equipo reciben los mismos permisos.","Grupo 'Desarrolladores' con una política; cada usuario nuevo se agrega al grupo."],
+ ["Rol","Un disfraz de bombero que te pones solo mientras apagas el fuego y luego devuelves.","Permisos temporales que asume un servicio (EC2, Lambda) o una persona, sin contraseña fija."],
+ ["Política","La lista escrita de qué puertas abre una tarjeta.","Documento JSON con Effect, Action y Resource, ej. permitir s3:GetObject en un bucket."],
+ ["Credenciales","Tu contraseña secreta y tu llave.","Contraseña de consola o access keys (para la CLI/SDK). Nunca se suben a GitHub."],
+ ["Cifrado","Escribir un mensaje en código secreto que solo tu amigo con la clave puede leer.","Convertir datos en texto ilegible; se leen solo con la clave correcta."],
+ ["Cifrado en reposo","Guardar tu diario en un cofre con candado.","Datos guardados cifrados: buckets S3, discos EBS, bases RDS."],
+ ["Cifrado en tránsito","Pasar una nota a tu amigo dentro de un sobre cerrado.","Datos viajando por la red protegidos con HTTPS/TLS."],
+ ["Clave de cifrado (KMS)","La llave del cofre. Si alguien la tiene, abre el cofre.","AWS KMS crea, guarda y controla quién usa tus claves."],
+ ["Bucket de S3","Una caja gigante donde guardas fotos y archivos.","Contenedor de objetos en S3. Si lo haces público, cualquiera en internet puede leerlo."],
+ ["VPC","Tu jardín privado con reja dentro del castillo.","Virtual Private Cloud: tu red aislada dentro de AWS, con subredes."],
+ ["Firewall / Security Group","El guardia de tu reja que deja pasar solo a los de la lista.","Reglas que permiten tráfico, ej. solo puerto 443 desde internet."],
+ ["Hipervisor / virtualización","Partir una pizza gigante en porciones para que cada uno coma la suya sin tocar la del otro.","Software que divide un servidor físico en máquinas virtuales aisladas (como EC2)."],
+ ["Ataque DDoS","Mil niños llamando al timbre a la vez para que tus amigos no puedan entrar.","Inundar un servicio con tráfico falso para tumbarlo. AWS Shield protege de esto."],
+ ["Vulnerabilidad","Una ventana con el seguro roto.","Un fallo en software o configuración que un atacante puede aprovechar."],
+ ["Logs / auditoría","El cuaderno del portero donde anota quién entró y a qué hora.","Registros de eventos que permiten investigar qué pasó y demostrarlo."],
+ ["Cumplimiento (GDPR, HIPAA)","Las reglas del colegio sobre cómo cuidar los datos de los alumnos.","GDPR: datos personales en Europa. HIPAA: datos de salud en EE. UU."],
+ ["AWS Organizations","Una familia de castillos con un mismo jefe.","Agrupa varias cuentas AWS, con facturación unificada y reglas para todas."]
+];
+document.getElementById('glos').innerHTML=G.map(g=>`<div class="card"><h3>${g[0]}</h3><div class="kid"><span class="tag tk">Para un niño</span><br>${g[1]}</div><div class="real"><span class="tag tr">Ejemplo real</span><br>${g[2]}</div></div>`).join('');
+
+const S=[
+ ["Poner guardias y cámaras en los centros de datos","a","AWS: es seguridad física DE la nube."],
+ ["Decidir qué usuarios IAM pueden borrar bases de datos","y","Tú: los accesos siempre son tuyos."],
+ ["Cifrar la base de datos de clientes","y","Tú: proteger tus datos es tu parte."],
+ ["Cambiar un disco duro dañado en un servidor","a","AWS: el hardware es suyo."],
+ ["Que un bucket de S3 no quede público","y","Tú: la configuración del bucket es tuya."],
+ ["Proteger el hipervisor que separa las máquinas virtuales","a","AWS: la virtualización es de la nube."],
+ ["Instalar parches al sistema operativo de tu EC2","y","Tú: en EC2 (IaaS) el SO lo administras tú."],
+ ["Configurar las reglas del security group de tu VPC","y","Tú: la configuración de red es tuya."],
+ ["Proteger la red global contra ataques DDoS a la infraestructura","a","AWS: la red física es suya."],
+ ["Activar MFA en el usuario root","y","Tú: AWS te da la herramienta, tú la activas."]
+];
+let sOk=0,sDone=0;
+const sp=document.getElementById('sharePile');
+sp.innerHTML=S.map((s,i)=>`<div class="chip" id="sc${i}">${s[0]}<div class="b"><button class="ba" data-i="${i}" data-v="a">AWS</button><button class="by" data-i="${i}" data-v="y">Tú</button></div><div class="fb"></div></div>`).join('');
+sp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,c=document.getElementById('sc'+i);if(c.dataset.d)return;c.dataset.d=1;sDone++;const ok=b.dataset.v===S[i][1];if(ok)sOk++;c.classList.add(ok?'ok':'no');c.querySelector('.fb').textContent=(ok?'Correcto. ':'Casi. ')+S[i][2];document.getElementById('shareScore').textContent=`Llevas ${sOk} de ${sDone} correctas`+(sDone===S.length?(sOk>=8?'. Muy bien.':'. Repasa las dos columnas de arriba.'):'.');});
+
+const KEYS=["Leer S3","Subir a S3","Leer DynamoDB","Borrar DynamoDB","Crear EC2","Ver facturas","Administrar IAM","Ver logs CloudWatch"];
+const M=[
+ ["Luis (frontend) solo sube la página web a un bucket de S3.",["Subir a S3"]],
+ ["Una función Lambda lee los pedidos de DynamoDB para mostrarlos.",["Leer DynamoDB"]],
+ ["La contadora revisa cuánto se gasta cada mes.",["Ver facturas"]],
+ ["Sara (soporte) revisa los errores de la app y descarga reportes de S3.",["Ver logs CloudWatch","Leer S3"]]
+];
+let mi=0,sel=new Set();
+const kb=document.getElementById('keyBox'),kf=document.getElementById('keyFb');
+function drawMis(){sel.clear();kf.textContent='';document.getElementById('misText').textContent='Misión: '+M[mi][0];kb.innerHTML=KEYS.map(k=>`<button class="key" aria-pressed="false">${k}</button>`).join('');}
+kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(!b)return;const k=b.textContent,on=!sel.has(k);on?sel.add(k):sel.delete(k);b.setAttribute('aria-pressed',on);});
+document.getElementById('checkKeys').addEventListener('click',()=>{const need=M[mi][1],extra=[...sel].filter(k=>!need.includes(k)),miss=need.filter(k=>!sel.has(k));if(!extra.length&&!miss.length)kf.textContent='Perfecto: solo lo necesario. Eso es mínimo privilegio.';else kf.textContent=(extra.length?'Diste llaves de más: '+extra.join(', ')+'. Si roban esa cuenta, el daño sería mayor. ':'')+(miss.length?'Le falta: '+miss.join(', ')+'. Sin eso no puede hacer su trabajo.':'');});
+document.getElementById('nextMis').addEventListener('click',()=>{mi=(mi+1)%M.length;drawMis();});
+drawMis();
+
+let code='';
+const ce=document.getElementById('code'),bar=document.getElementById('bar'),secs=document.getElementById('secs');
+function newCode(){code=String(Math.floor(100000+Math.random()*900000));ce.textContent=code.slice(0,3)+' '+code.slice(3);}
+let left=30;newCode();
+function tick(){left--;if(left<=0){left=30;newCode();}bar.style.width=(left/30*100)+'%';secs.textContent='Cambia en '+left+' s';}
+bar.style.width='100%';secs.textContent='Cambia en 30 s';setInterval(tick,1000);
+const lf=document.getElementById('loginFb');
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw').value,otp=document.getElementById('otp').value.replace(/\s/g,'');if(pw!=='castillo123')lf.textContent='Contraseña incorrecta.';else if(otp!==code)lf.textContent='La contraseña está bien, pero falta el código correcto. Sin el segundo factor no entras.';else lf.textContent='Bienvenido. Usaste algo que sabes (contraseña) y algo que tienes (el celular).';});
+document.getElementById('thief').addEventListener('click',()=>{document.getElementById('pw').value='castillo123';document.getElementById('otp').value='';lf.textContent='El ladrón robó la contraseña, pero no tiene tu celular. MFA lo deja afuera.';});
+
+const P=[
+ ["Seguridad de la cuenta",["Activar MFA en root y en todos los usuarios IAM","Crear usuarios IAM con permisos específicos en vez de usar root","Usar contraseñas fuertes y únicas"],"Pon cerradura doble, da tarjetas personales y no repitas contraseñas."],
+ ["Cifrado de datos",["Activar el cifrado por defecto en los buckets de S3","Usar AWS KMS para manejar las claves","Usar HTTPS/TLS para los datos que viajan"],"Guarda tus tesoros en cofres con candado y manda las notas en sobres cerrados."],
+ ["Gestión de vulnerabilidades",["Usar Amazon Inspector para buscar fallos en EC2, contenedores y Lambda","Usar AWS Security Hub para ver toda la seguridad en un solo panel"],"Un inspector revisa ventanas rotas; un tablero te muestra todos los avisos juntos."],
+ ["Auditoría y registro",["Activar AWS CloudTrail en la cuenta","Revisar los logs con frecuencia para detectar actividad rara"],"El cuaderno del portero, y leerlo de vez en cuando."]
+];
+let pid=0;
+document.getElementById('checks').innerHTML=P.map(p=>`<div class="card"><h3>${p[0]}</h3>${p[1].map(t=>`<label><input type="checkbox" id="pc${pid++}"><span>${t}</span></label>`).join('')}<div class="kid"><span class="tag tk">Para un niño</span><br>${p[2]}</div></div>`).join('');
+const boxes=[...document.querySelectorAll('#checks input')];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('awsKidChecks')||'[]')}catch(e){}
+boxes.forEach((b,i)=>b.checked=!!saved[i]);
+function prog(){const n=boxes.filter(b=>b.checked).length;document.getElementById('prog').style.width=(n/boxes.length*100)+'%';document.getElementById('progTxt').textContent=`${n} de ${boxes.length} prácticas entendidas`;try{localStorage.setItem('awsKidChecks',JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}}
+document.getElementById('checks').addEventListener('change',prog);prog();
+
+const T=[
+ ["AWS CloudTrail","Las cámaras del castillo: graban quién hizo qué y cuándo.","Un servidor dejó de responder. Revisas CloudTrail y ves que el usuario 'pedro' cambió su security group a las 3:10 p. m."],
+ ["AWS Config","Un robot que revisa que cada puerta siga cerrada como dice la regla, y te avisa si alguna se abre.","Regla: ningún bucket S3 puede ser público. Si alguien abre uno, Config lo marca como no conforme y te alerta."],
+ ["AWS Audit Manager","El ayudante que junta automáticamente las pruebas para el examen del colegio.","Preparas una auditoría GDPR: Audit Manager recolecta evidencia de cifrado y políticas de acceso."],
+ ["Amazon Inspector","El inspector que busca ventanas rotas.","Escanea EC2, imágenes de contenedores y Lambda buscando software con vulnerabilidades conocidas."],
+ ["AWS Security Hub","El tablero del jefe de guardias con todas las alarmas juntas.","Centraliza hallazgos de Inspector, GuardDuty, Config y otros en un solo lugar."],
+ ["AWS KMS","El cerrajero que fabrica y guarda las llaves de los cofres.","Crea y controla las claves que cifran S3, EBS o RDS, y registra quién las usa."],
+ ["IAM Access Analyzer","Un revisor que mira qué tarjetas abren demasiado o dan acceso a gente de fuera.","Te avisa si un bucket o un rol puede ser usado por otra cuenta o por internet."]
+];
+document.getElementById('tools').innerHTML=T.map(t=>`<div class="card"><h3>${t[0]}</h3><div class="kid"><span class="tag tk">Para un niño</span><br>${t[1]}</div><div class="real"><span class="tag tr">Ejemplo real</span><br>${t[2]}</div></div>`).join('');
+
+const TQ=[
+ ["Quieres saber quién borró una instancia EC2 ayer.","AWS CloudTrail"],
+ ["Quieres una alerta si alguna base de datos queda sin cifrado.","AWS Config"],
+ ["Te piden evidencias para una auditoría HIPAA.","AWS Audit Manager"],
+ ["Quieres saber si tus servidores tienen software con fallos conocidos.","Amazon Inspector"]
+];
+const names=["AWS CloudTrail","AWS Config","AWS Audit Manager","Amazon Inspector"];
+let tOk=0,tDone=0;
+const tq=document.getElementById('toolQ');
+tq.innerHTML=TQ.map((q,i)=>`<div class="chip" style="margin:10px 0" id="tq${i}"><b>${q[0]}</b><div class="b" style="flex-wrap:wrap">${names.map(n=>`<button class="next" style="margin:0;flex:1 1 140px" data-i="${i}">${n}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+tq.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,c=document.getElementById('tq'+i);if(c.dataset.d)return;c.dataset.d=1;tDone++;const ok=b.textContent===TQ[i][1];if(ok)tOk++;c.classList.add(ok?'ok':'no');c.querySelector('.fb').textContent=ok?'Correcto.':'Era '+TQ[i][1]+'.';document.getElementById('toolScore').textContent=`${tOk} de ${tDone} correctas`;});
+
+const Q=[
+ ["Según el modelo de responsabilidad compartida, ¿qué es responsabilidad de AWS?",["Configurar las políticas IAM","La seguridad física de los centros de datos","Cifrar los datos del cliente","Configurar los security groups"],1,"AWS cuida la seguridad DE la nube: lo físico, el hardware y la virtualización."],
+ ["¿Para qué se recomienda usar el usuario root?",["Tareas de desarrollo diarias","Desplegar aplicaciones","Configurar la facturación y recuperar la cuenta","Leer logs"],2,"Root solo para tareas críticas: configuración inicial, pagos y recuperación."],
+ ["Un desarrollador solo necesita subir archivos a un bucket. ¿Qué principio aplicas al darle permisos?",["Mínimo privilegio","Alta disponibilidad","Elasticidad","Pago por uso"],0,"Solo los permisos necesarios para su tarea."],
+ ["¿Qué servicio registra las llamadas a la API y las acciones de los usuarios en tu cuenta?",["AWS Config","Amazon Inspector","AWS CloudTrail","AWS KMS"],2,"CloudTrail = quién hizo qué y cuándo."],
+ ["¿Qué servicio evalúa si la configuración de tus recursos cumple tus reglas?",["AWS Config","AWS Audit Manager","AWS Shield","Amazon CloudFront"],0,"Config vigila configuraciones; Audit Manager junta evidencia para auditorías."],
+ ["Un bucket de S3 quedó público por error y se filtraron datos. ¿Quién es responsable?",["AWS","El cliente","Ambos por igual","Nadie"],1,"La configuración del bucket es seguridad EN la nube: es del cliente."],
+ ["¿Qué agrega MFA?",["Reemplaza la contraseña","Un segundo factor además de la contraseña","Cifra los datos","Bloquea ataques DDoS"],1,"MFA se suma a la contraseña; no la reemplaza."],
+ ["¿Cómo proteges los datos que viajan entre el usuario y tu app?",["Cifrado en reposo","HTTPS/TLS","IAM Access Analyzer","Amazon Inspector"],1,"Los datos en tránsito se cifran con HTTPS/TLS."]
+];
+let qOk=0,qDone=0;
+const qb=document.getElementById('quizBox');
+qb.innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+qb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,c=document.getElementById('q'+i);if(c.dataset.d)return;c.dataset.d=1;qDone++;const ok=j===Q[i][2];if(ok)qOk++;b.classList.add(ok?'ok':'no');c.querySelectorAll('button')[Q[i][2]].classList.add('ok');c.querySelector('.fb').textContent=Q[i][3];document.getElementById('quizScore').textContent=`Puntaje: ${qOk} de ${qDone}`+(qDone===Q.length?(qOk>=6?'. Listo para el examen en este tema.':'. Repasa las secciones de arriba y vuelve a intentarlo.'):'');});
+}
+</script>
+</body>
+</html>
